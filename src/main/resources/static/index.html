@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bankomat — Internet banking</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<section id="loginView" class="login">
+  <div class="login-brand">
+    <div class="logo"><span class="logo-mark">B</span> Bankomat</div>
+    <div class="brand-copy">
+      <h1>Pulingiz — doim yoningizda</h1>
+      <p>Naqd yechish, hisobni to'ldirish, kartadan kartaga o'tkazma va operatsiyalar tarixi — bitta joyda.</p>
+      <ul class="brand-points">
+        <li>Komissiya — atigi 1%</li>
+        <li>24/7 kartadan kartaga o'tkazma</li>
+        <li>Kunlik limitni o'zingiz boshqarasiz</li>
+      </ul>
+    </div>
+    <div class="brand-card">
+      <div class="bc-chip"></div>
+      <div class="bc-num">9860 •••• •••• ••••</div>
+      <div class="bc-brand">HUMO</div>
+    </div>
+  </div>
+
+  <div class="login-form-wrap">
+    <form id="loginForm" class="login-form" autocomplete="off">
+      <h2>Tizimga kirish</h2>
+      <p class="muted">Karta raqami va PIN-kodni kiriting</p>
+
+      <label class="field">
+        <span>Karta raqami</span>
+        <input id="loginCard" inputmode="numeric" placeholder="0000 0000 0000 0000" maxlength="19" required>
+      </label>
+
+      <label class="field">
+        <span>PIN-kod</span>
+        <input id="loginPin" type="password" inputmode="numeric" placeholder="••••" maxlength="4" required>
+      </label>
+
+      <div id="loginError" class="alert alert-error hidden"></div>
+
+      <button class="btn btn-primary btn-block" type="submit" id="loginBtn">Kirish</button>
+
+      <details class="demo">
+        <summary>Test kartalar</summary>
+        <div id="demoCards" class="demo-cards"></div>
+      </details>
+    </form>
+  </div>
+</section>
+
+<!-- ================= APP ================= -->
+<section id="appView" class="app hidden">
+  <aside class="sidebar">
+    <div class="logo"><span class="logo-mark">B</span> Bankomat</div>
+    <nav class="nav">
+      <a data-page="home" class="active"><i>⌂</i>Asosiy</a>
+      <a data-page="withdraw"><i>↑</i>Naqd yechish</a>
+      <a data-page="deposit"><i>↓</i>Hisobni to'ldirish</a>
+      <a data-page="transfer"><i>⇄</i>O'tkazmalar</a>
+      <a data-page="history"><i>≡</i>Tarix</a>
+      <a data-page="settings"><i>⚙</i>Sozlamalar</a>
+    </nav>
+    <button class="nav-logout" id="logoutBtn"><i>⏻</i>Chiqish</button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="muted small" id="todayLabel"></div>
+        <h2 id="pageTitle">Asosiy</h2>
+      </div>
+      <div class="topbar-right">
+        <div class="session" title="Faolsizlik bo'lsa sessiya avtomatik yopiladi">Sessiya: <b id="sessionTimer">05:00</b></div>
+        <div class="user">
+          <div class="avatar" id="avatar">?</div>
+          <div>
+            <div class="user-name" id="userName">—</div>
+            <div class="muted small" id="userCard">—</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- HOME -->
+    <div class="page" data-page="home">
+      <div class="grid-home">
+        <div class="bank-card">
+          <div class="bk-top">
+            <span>Bankomat</span>
+            <span class="bk-brand">HUMO</span>
+          </div>
+          <div class="bk-chip"></div>
+          <div class="bk-balance-label">Balans</div>
+          <div class="bk-balance">
+            <span id="balanceValue">—</span>
+            <button class="icon-btn" id="toggleBalance" title="Ko'rsatish / yashirish">◉</button>
+          </div>
+          <div class="bk-bottom">
+            <span id="cardMasked">•••• •••• •••• ••••</span>
+            <span id="cardHolder">—</span>
+          </div>
+        </div>
+
+        <div class="panel quick">
+          <div class="panel-head"><h3>Tezkor amallar</h3>
+            <button class="btn btn-ghost btn-sm" id="refreshBtn">↻ Yangilash</button></div>
+          <div class="quick-grid">
+            <button data-go="withdraw"><span class="q-ic q-red">↑</span>Naqd yechish</button>
+            <button data-go="deposit"><span class="q-ic q-green">↓</span>To'ldirish</button>
+            <button data-go="transfer"><span class="q-ic q-blue">⇄</span>O'tkazma</button>
+            <button data-go="history"><span class="q-ic q-gray">≡</span>Tarix</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="muted small">Jami kirim</div><div class="stat-v pos" id="statIn">0</div></div>
+        <div class="stat"><div class="muted small">Jami chiqim</div><div class="stat-v neg" id="statOut">0</div></div>
+        <div class="stat"><div class="muted small">To'langan komissiya</div><div class="stat-v" id="statFee">0</div></div>
+        <div class="stat"><div class="muted small">Operatsiyalar soni</div><div class="stat-v" id="statCount">0</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>So'nggi operatsiyalar</h3><a class="link" data-go="history">Barchasi →</a></div>
+        <div id="recentList" class="tx-list"></div>
+      </div>
+    </div>
+
+    <!-- WITHDRAW -->
+    <div class="page hidden" data-page="withdraw">
+      <div class="op-layout">
+        <form class="panel op-form" id="withdrawForm">
+          <h3>Naqd pul yechish</h3>
+          <p class="muted small">Summa 5 000 so'mga karrali bo'lishi kerak. Komissiya 1%.</p>
+          <label class="field"><span>Summa (so'm)</span>
+            <input class="money" name="summa" inputmode="numeric" placeholder="0" required></label>
+          <div class="chips" data-for="summa">
+            <button type="button" data-v="50000">50 000</button>
+            <button type="button" data-v="100000">100 000</button>
+            <button type="button" data-v="200000">200 000</button>
+            <button type="button" data-v="500000">500 000</button>
+            <button type="button" data-v="1000000">1 000 000</button>
+          </div>
+          <div class="summary" data-kind="fee"></div>
+          <button class="btn btn-primary btn-block">Davom etish</button>
+        </form>
+        <div class="panel side-info">
+          <h4>Bilib qo'ying</h4>
+          <ul>
+            <li>Kunlik yechish limiti sozlamalarda o'zgartiriladi (standart 5 000 000 so'm).</li>
+            <li>Komissiya balansdan alohida yechiladi.</li>
+            <li>Har bir operatsiya PIN-kod bilan tasdiqlanadi.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEPOSIT -->
+    <div class="page hidden" data-page="deposit">
+      <div class="op-layout">
+        <form class="panel op-form" id="depositForm">
+          <h3>Hisobni to'ldirish</h3>
+          <p class="muted small">Summa 5 000 so'mga karrali bo'lishi kerak. Komissiyasiz.</p>
+          <label class="field"><span>Summa (so'm)</span>
+            <input class="money" name="summa" inputmode="numeric" placeholder="0" required></label>
+          <div class="chips" data-for="summa">
+            <button type="button" data-v="100000">100 000</button>
+            <button type="button" data-v="500000">500 000</button>
+            <button type="button" data-v="1000000">1 000 000</button>
+            <button type="button" data-v="5000000">5 000 000</button>
+          </div>
+          <div class="summary" data-kind="nofee"></div>
+          <button class="btn btn-primary btn-block">Davom etish</button>
+        </form>
+        <div class="panel side-info">
+          <h4>To'ldirish</h4>
+          <ul>
+            <li>Pul darhol kartaga tushadi.</li>
+            <li>Operatsiya tarixda «To'ldirish» sifatida ko'rinadi.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRANSFER -->
+    <div class="page hidden" data-page="transfer">
+      <div class="op-layout">
+        <form class="panel op-form" id="transferForm">
+          <h3>Kartadan kartaga o'tkazma</h3>
+          <label class="field"><span>Qabul qiluvchi karta</span>
+            <input name="receiver" class="cardnum" inputmode="numeric" placeholder="0000 0000 0000 0000" maxlength="19" required></label>
+          <div class="receiver-info muted small" id="receiverInfo"></div>
+          <label class="field"><span>Summa (so'm)</span>
+            <input class="money" name="summa" inputmode="numeric" placeholder="0" required></label>
+          <div class="chips" data-for="summa">
+            <button type="button" data-v="10000">10 000</button>
+            <button type="button" data-v="50000">50 000</button>
+            <button type="button" data-v="100000">100 000</button>
+            <button type="button" data-v="500000">500 000</button>
+          </div>
+          <div class="summary" data-kind="fee"></div>
+          <button class="btn btn-primary btn-block">Davom etish</button>
+        </form>
+        <div class="panel side-info">
+          <h4>O'tkazma</h4>
+          <ul>
+            <li>Komissiya 1% — yuboruvchidan olinadi.</li>
+            <li>O'z kartangizga o'tkazib bo'lmaydi.</li>
+            <li>Qabul qiluvchi egasining ismi avtomatik ko'rsatiladi.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="page hidden" data-page="history">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="tabs" id="historyTabs">
+            <button class="active" data-f="ALL">Barchasi</button>
+            <button data-f="IN">Kirim</button>
+            <button data-f="OUT">Chiqim</button>
+          </div>
+          <div class="history-tools">
+            <input id="historySearch" type="search" name="tx-filter" class="search" autocomplete="off"
+                   placeholder="Filtr: ism, summa yoki sana (karta raqami shart emas)">
+            <button class="btn btn-ghost btn-sm" id="historyRefresh">↻ Yangilash</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>#</th><th>Sana</th><th>Operatsiya</th><th>Kontragent</th><th class="r">Summa</th><th class="r">Komissiya</th><th class="r">Qoldiq</th></tr></thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page hidden" data-page="settings">
+      <div class="settings-grid">
+        <form class="panel" id="pinForm">
+          <h3>PIN-kodni o'zgartirish</h3>
+          <label class="field"><span>Joriy PIN</span><input name="old" type="password" inputmode="numeric" maxlength="4" required></label>
+          <label class="field"><span>Yangi PIN</span><input name="new1" type="password" inputmode="numeric" maxlength="4" required></label>
+          <label class="field"><span>Yangi PIN (takror)</span><input name="new2" type="password" inputmode="numeric" maxlength="4" required></label>
+          <button class="btn btn-primary btn-block">Saqlash</button>
+        </form>
+
+        <div class="panel">
+          <h3>SMS-xabarnoma</h3>
+          <p class="muted small">Har bir operatsiya haqida SMS orqali xabar olish.</p>
+          <div class="seg">
+            <button class="btn btn-outline" id="smsOn">Yoqish</button>
+            <button class="btn btn-outline" id="smsOff">O'chirish</button>
+          </div>
+        </div>
+
+        <form class="panel" id="limitForm">
+          <h3>Kunlik yechish limiti</h3>
+          <p class="muted small">Maksimum 20 000 000 so'm, 5 000 ga karrali.</p>
+          <label class="field"><span>Yangi limit (so'm)</span><input class="money" name="limit" inputmode="numeric" required></label>
+          <div class="chips" data-for="limit">
+            <button type="button" data-v="1000000">1 mln</button>
+            <button type="button" data-v="5000000">5 mln</button>
+            <button type="button" data-v="10000000">10 mln</button>
+            <button type="button" data-v="20000000">20 mln</button>
+          </div>
+          <button class="btn btn-primary btn-block">Saqlash</button>
+        </form>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- ================= MODAL: PIN tasdiq ================= -->
+<div class="modal hidden" id="confirmModal">
+  <div class="modal-box">
+    <h3 id="confirmTitle">Tasdiqlash</h3>
+    <div id="confirmBody" class="confirm-body"></div>
+    <label class="field"><span>PIN-kod bilan tasdiqlang</span>
+      <input id="confirmPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></label>
+    <div id="confirmError" class="alert alert-error hidden"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="confirmCancel">Bekor qilish</button>
+      <button class="btn btn-primary" id="confirmOk">Tasdiqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL: Chek ================= -->
+<div class="modal hidden" id="receiptModal">
+  <div class="modal-box receipt">
+    <div class="receipt-ok">✓</div>
+    <h3 id="receiptTitle">Muvaffaqiyatli</h3>
+    <div class="receipt-amount" id="receiptAmount"></div>
+    <div class="receipt-rows" id="receiptRows"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary btn-block" id="receiptClose">Yopish</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" class="toasts"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

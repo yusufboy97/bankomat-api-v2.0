@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: bankomat-api
+
+  # Version 2.0: H2 bazasi, loyiha papkasidagi "bankdb.mv.db" fayli
+  datasource:
+    url: jdbc:h2:file:./bankdb;AUTO_SERVER=TRUE
+    username: sa
+    password:
+
+  jpa:
+    hibernate:
+      # update: jadvallarni yaratadi/yangilaydi, lekin ma'lumotni O'CHIRMAYDI
+      # (create bo'lsa, har ishga tushganda baza tozalanib ketadi)
+      ddl-auto: update
+    show-sql: true
+    open-in-view: false
+
+  # H2 Console: http://localhost:8080/h2-console
+  h2:
+    console:
+      enabled: true
